@@ -3320,6 +3320,8 @@ export default {
     cameraLightRemovePrinter: '移除 {{name}}',
     externalCameraAdd: '添加外部摄像头',
     externalCameraRemove: '移除 {{name}} 的外部摄像头',
+    externalCameraLiveView: '实时查看使用外部摄像头',
+    externalCameraLiveViewHelp: '关闭：实时查看和快照显示打印机自带摄像头。打印板检测、完成照片和逐层延时摄影仍使用外部摄像头。',
     printerPickerSearch: '搜索打印机',
     printerPickerNoMatch: '没有匹配的打印机。',
     cameraShowSettings: '摄像头设置',

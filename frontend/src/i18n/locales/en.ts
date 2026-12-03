@@ -3346,6 +3346,8 @@ export default {
     cameraLightRemovePrinter: 'Remove {{name}}',
     externalCameraAdd: 'Add external camera',
     externalCameraRemove: 'Remove the external camera from {{name}}',
+    externalCameraLiveView: 'Use the external camera for the live view',
+    externalCameraLiveViewHelp: 'Off: the live view and snapshots show the printer\'s own camera. Plate detection, finish photos and the layer timelapse keep using the external camera.',
     printerPickerSearch: 'Search printers',
     printerPickerNoMatch: 'No printer matches.',
     cameraShowSettings: 'Camera settings',

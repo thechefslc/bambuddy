@@ -629,7 +629,7 @@ async def capture_camera_image(
             # built-in fallback below delivered: an external camera is
             # single-reader too, so capturing while a viewer watches fails
             # (#2707).
-            defer, buffered = live_frame_for_capture(printer_id)
+            defer, buffered = live_frame_for_capture(printer_id, "external")
             if defer:
                 if buffered:
                     image_data = buffered

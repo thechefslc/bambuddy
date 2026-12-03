@@ -3324,6 +3324,8 @@ export default {
     cameraLightRemovePrinter: '{{name}} entfernen',
     externalCameraAdd: 'Externe Kamera hinzufügen',
     externalCameraRemove: 'Externe Kamera von {{name}} entfernen',
+    externalCameraLiveView: 'Externe Kamera für die Live-Ansicht verwenden',
+    externalCameraLiveViewHelp: 'Aus: Live-Ansicht und Schnappschüsse zeigen die eigene Kamera des Druckers. Druckplattenerkennung, Abschlussfotos und der Schicht-Zeitraffer nutzen weiter die externe Kamera.',
     printerPickerSearch: 'Drucker suchen',
     printerPickerNoMatch: 'Kein Drucker gefunden.',
     cameraShowSettings: 'Kamera-Einstellungen',

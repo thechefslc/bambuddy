@@ -12,7 +12,7 @@ import time
 import uuid
 import zlib
 from collections.abc import AsyncGenerator
-from typing import Annotated
+from typing import Annotated, Literal
 
 import anyio.lowlevel
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
@@ -115,6 +115,12 @@ _active_chamber_streams: dict[str, tuple] = {}
 
 # Store last frame for each printer (for photo capture from active stream)
 _last_frames: dict[int, bytes] = {}
+
+# Which camera each buffered frame came from. A printer with an external camera
+# can show its own camera in the live view (Printer.external_camera_live_view),
+# and the external camera's one-shot captures must not be handed that frame.
+CameraKind = Literal["external", "builtin"]
+_last_frame_sources: dict[int, CameraKind] = {}
 
 # Track last frame timestamp for each printer (for stall detection)
 _last_frame_times: dict[int, float] = {}
@@ -282,6 +288,7 @@ async def generate_chamber_mjpeg_stream(
             # Save frame to buffer for photo capture and track timestamp
             if printer_id is not None:
                 _last_frames[printer_id] = frame
+                _last_frame_sources[printer_id] = "builtin"
                 _last_frame_times[printer_id] = time.time()
 
             # Rate limiting - skip frames if needed to maintain target FPS
@@ -339,7 +346,28 @@ def _new_fanout_stream_id(printer_id: int) -> str:
     return f"{printer_id}-fanout-{uuid.uuid4().hex[:8]}"
 
 
-def live_frame_for_capture(printer_id: int) -> tuple[bool, bytes | None]:
+def _claim_live_source(printer_id: int, camera: CameraKind) -> None:
+    """Mark the printer's live view as reading ``camera`` before its first frame.
+
+    Lets a capture for the other camera go ahead while this view is still
+    starting, instead of standing down for a frame that will never be its own.
+    A buffered frame from the other camera is dropped with the old mark.
+    """
+    if _last_frame_sources.get(printer_id) != camera:
+        _last_frames.pop(printer_id, None)
+        _last_frame_sources[printer_id] = camera
+
+
+def live_view_uses_external_camera(printer) -> bool:
+    """The live view and /camera/snapshot show this printer's external camera."""
+    return bool(
+        printer.external_camera_enabled
+        and printer.external_camera_url
+        and getattr(printer, "external_camera_live_view", True) is not False
+    )
+
+
+def live_frame_for_capture(printer_id: int, camera: CameraKind | None = None) -> tuple[bool, bytes | None]:
     """Should a one-shot capture stand down for the live view, and to what frame?
 
     Returns ``(defer, frame)``. ``defer`` True means DO NOT open a capture of
@@ -356,7 +384,17 @@ def live_frame_for_capture(printer_id: int) -> tuple[bool, bytes | None]:
     reconnect) rather than falling through to a capture is the #1348 rule:
     opening a competing handle kicks the viewer off, which is a worse outcome
     than missing one frame.
+
+    ``camera`` names the camera the capture is for. A printer whose live view
+    shows its own camera (``external_camera_live_view`` off) still takes its
+    one-shot captures with the external camera, so the live frame is then from
+    the other camera: handing it out would have plate detection compare the
+    built-in view with references taken by the external camera. That live view
+    holds no handle on the external camera either, so the capture goes ahead.
+    None, or a frame whose camera is not known, keeps the answer for any stream.
     """
+    if camera is not None and _last_frame_sources.get(printer_id) not in (None, camera):
+        return False, None
     if not is_stream_active(printer_id):
         return False, None
     return True, _last_frames.get(printer_id)
@@ -382,6 +420,7 @@ def _release_printer_frame_state(printer_id: int | None) -> None:
     if printer_id is None or _stream_registered(printer_id):
         return
     _last_frames.pop(printer_id, None)
+    _last_frame_sources.pop(printer_id, None)
     _last_frame_times.pop(printer_id, None)
     _stream_start_times.pop(printer_id, None)
 
@@ -902,6 +941,7 @@ async def generate_rtsp_mjpeg_stream(
 
                         if printer_id is not None:
                             _last_frames[printer_id] = frame
+                            _last_frame_sources[printer_id] = "builtin"
                             _last_frame_times[printer_id] = now
                             if stream_id:
                                 _stream_last_frame_times[stream_id] = now
@@ -1180,6 +1220,7 @@ async def _external_upstream(
         """
         if not disconnect_event.is_set():
             _last_frames[printer_id] = frame
+            _last_frame_sources[printer_id] = "external"
 
     try:
         async with contextlib.aclosing(
@@ -1232,7 +1273,8 @@ async def camera_stream(
 
     Requires a stream token query param (?token=xxx) when auth is enabled.
 
-    Uses external camera if configured, otherwise uses built-in camera:
+    Uses external camera if configured (and the printer's live view is set to
+    it), otherwise uses built-in camera:
     - External: MJPEG, RTSP, or HTTP snapshot
     - A1/P1: Chamber image protocol (port 6000)
     - X1/H2/P2: RTSP via ffmpeg (port 322)
@@ -1259,13 +1301,15 @@ async def camera_stream(
         printer = await get_printer_or_404(printer_id, db)
 
     # Check for external camera first
-    if printer.external_camera_enabled and printer.external_camera_url:
+    if live_view_uses_external_camera(printer):
         # NB: no `import time` / `import uuid` here, and don't reintroduce them.
         # A local import anywhere in this function makes the name function-local
         # for the WHOLE function, so the RTSP/chamber path below — which never
         # executes this branch — would raise UnboundLocalError on any printer
         # without an external camera. Both are imported at module level.
         from backend.app.services.external_camera import generate_mjpeg_stream
+
+        _claim_live_source(printer_id, "external")
 
         # Limit external camera FPS to reduce browser load
         fps = min(max(fps, 1), 15)
@@ -1359,6 +1403,14 @@ async def camera_stream(
                 "Expires": "0",
             },
         )
+
+    # The printer's own camera, also when an external camera is configured but
+    # the live view is set to this one. An external live upstream left from
+    # before that switch is shut down, so the camera is free for the captures
+    # that still use it (a USB camera allows one reader).
+    if printer.external_camera_enabled and printer.external_camera_url:
+        await _retire_other_external_broadcasters(printer_id, keep="")
+    _claim_live_source(printer_id, "builtin")
 
     # Validate FPS - A1/P1 models max out at ~5 FPS
     if is_chamber_image_model(printer.model):
@@ -1510,6 +1562,7 @@ async def forget_printer(printer_id: int) -> None:
         if stream_id.startswith(f"{printer_id}-"):
             event.set()
     _last_frames.pop(printer_id, None)
+    _last_frame_sources.pop(printer_id, None)
     _last_frame_times.pop(printer_id, None)
     _stream_start_times.pop(printer_id, None)
     _active_external_streams.pop(printer_id, None)
@@ -1620,10 +1673,15 @@ async def _snapshot_response(printer_id: int, printer: Printer) -> Response:
     # Assistant and the camera wall poll this. Not for an external camera with
     # its own snapshot URL (#1177): that endpoint has no reader to compete with
     # and gives the full-quality frame the live view does not.
-    has_snapshot_url = bool(
-        printer.external_camera_enabled and printer.external_camera_url and printer.external_camera_snapshot_url
+    # The snapshot shows what the live view shows: the printer's own camera when
+    # its live view is set to it, even with an external camera configured.
+    use_external = live_view_uses_external_camera(printer)
+    has_snapshot_url = bool(use_external and printer.external_camera_snapshot_url)
+    defer, live_frame = (
+        (False, None)
+        if has_snapshot_url
+        else live_frame_for_capture(printer_id, "external" if use_external else "builtin")
     )
-    defer, live_frame = (False, None) if has_snapshot_url else live_frame_for_capture(printer_id)
     if defer:
         if live_frame:
             return Response(content=live_frame, media_type="image/jpeg", headers=headers)
@@ -1634,7 +1692,7 @@ async def _snapshot_response(printer_id: int, printer: Printer) -> Response:
         )
 
     # Check for external camera first
-    if printer.external_camera_enabled and printer.external_camera_url:
+    if use_external:
         from backend.app.services.external_camera import capture_frame
 
         frame_data = await capture_frame(
@@ -1867,7 +1925,7 @@ async def test_external_camera(
         and target_type == (printer.external_camera_type or "")
     )
     if is_watched_camera:
-        defer, live_frame = live_frame_for_capture(printer_id)
+        defer, live_frame = live_frame_for_capture(printer_id, "external")
         if defer:
             if live_frame:
                 return {

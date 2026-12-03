@@ -3191,6 +3191,8 @@ export default {
     cameraLightRemovePrinter: "Убрать {{name}}",
     externalCameraAdd: "Добавить внешнюю камеру",
     externalCameraRemove: "Убрать внешнюю камеру у {{name}}",
+    externalCameraLiveView: "Использовать внешнюю камеру для просмотра в реальном времени",
+    externalCameraLiveViewHelp: "Выключено: просмотр в реальном времени и снимки показывают встроенную камеру принтера. Проверка стола, снимки после печати и послойный таймлапс по-прежнему используют внешнюю камеру.",
     printerPickerSearch: "Поиск принтеров",
     printerPickerNoMatch: "Подходящих принтеров нет.",
     cameraShowSettings: "Настройки камеры",

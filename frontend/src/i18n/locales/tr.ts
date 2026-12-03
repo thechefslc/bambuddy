@@ -3327,6 +3327,8 @@ export default {
     cameraLightRemovePrinter: '{{name}} kaldır',
     externalCameraAdd: 'Harici kamera ekle',
     externalCameraRemove: '{{name}} yazıcısından harici kamerayı kaldır',
+    externalCameraLiveView: 'Canlı görüntü için harici kamerayı kullan',
+    externalCameraLiveViewHelp: 'Kapalı: canlı görüntü ve anlık görüntüler yazıcının kendi kamerasını gösterir. Plaka algılama, bitiş fotoğrafları ve katman timelapse harici kamerayı kullanmaya devam eder.',
     printerPickerSearch: 'Yazıcı ara',
     printerPickerNoMatch: 'Eşleşen yazıcı yok.',
     cameraShowSettings: 'Kamera ayarları',

@@ -138,6 +138,7 @@ class PrinterBase(BaseModel):
     external_camera_type: str | None = None  # "mjpeg", "rtsp", "snapshot", "usb"
     external_camera_enabled: bool = False
     external_camera_snapshot_url: str | None = None  # Optional single-frame override; #1177
+    external_camera_live_view: bool = True  # off: live view shows the printer's own camera
     camera_rotation: int = 0  # 0, 90, 180, 270 degrees
     camera_light_auto: bool = False  # #1655, used when camera_light_mode is "selected"
 
@@ -191,6 +192,7 @@ class PrinterUpdate(IgnoresNullForRequiredColumns):
     external_camera_type: str | None = None
     external_camera_enabled: bool | None = None
     external_camera_snapshot_url: str | None = None  # #1177
+    external_camera_live_view: bool | None = None
     camera_rotation: int | None = None  # 0, 90, 180, 270 degrees
     camera_light_auto: bool | None = None  # #1655
     # Plate changer capacity (#3575); null capacity turns counting off. The count
@@ -232,6 +234,7 @@ class PrinterResponse(PrinterBase):
     external_camera_type: str | None = None
     external_camera_enabled: bool = False
     external_camera_snapshot_url: str | None = None  # #1177
+    external_camera_live_view: bool = True
     camera_rotation: int = 0  # 0, 90, 180, 270 degrees
     camera_light_auto: bool = False  # #1655
     plate_detection_enabled: bool = False

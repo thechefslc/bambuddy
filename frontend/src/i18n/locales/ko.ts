@@ -3187,6 +3187,8 @@ export default {
     cameraLightRemovePrinter: '{{name}} 제거',
     externalCameraAdd: '외부 카메라 추가',
     externalCameraRemove: '{{name}}에서 외부 카메라 제거',
+    externalCameraLiveView: '라이브 뷰에 외부 카메라 사용',
+    externalCameraLiveViewHelp: '끄면 라이브 뷰와 스냅샷에 프린터 내장 카메라가 표시됩니다. 빌드 플레이트 감지, 완료 사진, 레이어 타임랩스는 계속 외부 카메라를 사용합니다.',
     printerPickerSearch: '프린터 검색',
     printerPickerNoMatch: '일치하는 프린터가 없습니다.',
     cameraShowSettings: '카메라 설정',

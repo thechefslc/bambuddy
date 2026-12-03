@@ -3323,6 +3323,8 @@ export default {
     cameraLightRemovePrinter: '{{name}} を削除',
     externalCameraAdd: '外部カメラを追加',
     externalCameraRemove: '{{name}} から外部カメラを削除',
+    externalCameraLiveView: 'ライブビューに外部カメラを使用',
+    externalCameraLiveViewHelp: 'オフ：ライブビューとスナップショットはプリンター内蔵カメラを表示します。ビルドプレート検出、完了写真、レイヤータイムラプスは引き続き外部カメラを使用します。',
     printerPickerSearch: 'プリンターを検索',
     printerPickerNoMatch: '一致するプリンターはありません。',
     cameraShowSettings: 'カメラ設定',

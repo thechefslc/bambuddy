@@ -6334,6 +6334,17 @@ async def _run_migrations(conn):
     # (JSON), no default: a pipeline without one lets Bambuddy pick, as before.
     await _safe_execute(conn, "ALTER TABLE slicer_pipelines ADD COLUMN filament_map_json TEXT")
 
+    # Migration: whether the live view shows a printer's external camera or its
+    # own. On by default, so every live view stays on the external camera on
+    # upgrade. The backfill covers a table create_all() already gave the column
+    # (the ALTER is then swallowed and existing rows keep NULL).
+    await _safe_execute(conn, "ALTER TABLE printers ADD COLUMN external_camera_live_view BOOLEAN DEFAULT TRUE")
+    async with conn.begin_nested():
+        await conn.execute(
+            text("UPDATE printers SET external_camera_live_view = :on WHERE external_camera_live_view IS NULL"),
+            {"on": True},
+        )
+
     await _backfill_archive_run_photos(conn)
     await _migrate_h3c_queue_tray_ids(conn)
 
@@ -6581,6 +6592,7 @@ _PG_COLUMNS_SET_FROM_MODEL = (
     ("print_queue", "preheat_override"),
     ("print_queue", "skip_filament_check"),
     ("printers", "camera_light_auto"),
+    ("printers", "external_camera_live_view"),
     ("smart_plugs", "auto_off_after_drying"),
     ("smart_plugs", "controls_printer_power"),
     ("smart_plugs", "off_delay_after_drying_minutes"),

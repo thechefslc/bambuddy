@@ -25,7 +25,7 @@ async def capture_detection_frame(printer_id: int, *, session_factory=async_sess
         # is attached just fails (#2707).
         from backend.app.api.routes.camera import live_frame_for_capture
 
-        defer, buffered = live_frame_for_capture(printer_id)
+        defer, buffered = live_frame_for_capture(printer_id, "external")
         if defer:
             if buffered:
                 return buffered
