@@ -113,7 +113,7 @@ class TimelapseSession:
             # stitched video came out empty or badly truncated.
             from backend.app.api.routes.camera import live_frame_for_capture
 
-            defer, buffered = live_frame_for_capture(self.printer_id)
+            defer, buffered = live_frame_for_capture(self.printer_id, "external")
             if defer:
                 if not buffered:
                     # Viewer attached but nothing buffered yet: skip this layer

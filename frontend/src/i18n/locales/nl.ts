@@ -3015,6 +3015,8 @@ export default {
     cameraLightRemovePrinter: '{{name}} verwijderen',
     externalCameraAdd: 'Externe camera toevoegen',
     externalCameraRemove: 'Externe camera van {{name}} verwijderen',
+    externalCameraLiveView: 'Externe camera gebruiken voor de liveweergave',
+    externalCameraLiveViewHelp: 'Uit: liveweergave en momentopnamen tonen de eigen camera van de printer. Plaatdetectie, eindfoto\'s en de laag-timelapse blijven de externe camera gebruiken.',
     printerPickerSearch: 'Printers zoeken',
     printerPickerNoMatch: 'Geen printer gevonden.',
     cameraShowSettings: 'Camera-instellingen',

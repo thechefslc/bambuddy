@@ -3047,6 +3047,8 @@ export default {
     cameraLightRemovePrinter: 'Ta bort {{name}}',
     externalCameraAdd: 'Lägg till extern kamera',
     externalCameraRemove: 'Ta bort den externa kameran från {{name}}',
+    externalCameraLiveView: 'Använd den externa kameran för live-vyn',
+    externalCameraLiveViewHelp: 'Av: live-vyn och ögonblicksbilder visar skrivarens egen kamera. Plattdetektering, färdigbilder och lager-timelapse använder fortfarande den externa kameran.',
     printerPickerSearch: 'Sök skrivare',
     printerPickerNoMatch: 'Ingen skrivare matchar.',
     cameraShowSettings: 'Kamerainställningar',

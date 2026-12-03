@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, Integer, String, false, func
+from sqlalchemy import JSON, Boolean, DateTime, Float, Integer, String, false, func, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base
@@ -44,6 +44,12 @@ class Printer(Base):
     # expose a dedicated frame endpoint (e.g. go2rtc's /api/frame.jpeg). #1177.
     external_camera_snapshot_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     camera_rotation: Mapped[int] = mapped_column(default=0)  # 0, 90, 180, 270 degrees
+    # Whether the live view (and the /camera/snapshot route that viewers and Home
+    # Assistant poll) shows the external camera. Off: they show the printer's own
+    # camera, while plate detection, finish photos, the layer timelapse and the
+    # other one-shot captures keep using the external camera. On by default, so
+    # nothing changes on upgrade.
+    external_camera_live_view: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     # Picked for the chamber light while the camera is in use (#1655). Only
     # counts when the app setting camera_light_mode is "selected".
     camera_light_auto: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())

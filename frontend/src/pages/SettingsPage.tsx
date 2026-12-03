@@ -1243,7 +1243,7 @@ export function SettingsPage() {
   });
 
   const updatePrinterMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<{ external_camera_url: string | null; external_camera_type: string | null; external_camera_enabled: boolean; external_camera_snapshot_url: string | null; camera_rotation: number; camera_light_auto: boolean }> }) =>
+    mutationFn: ({ id, data }: { id: number; data: Partial<{ external_camera_url: string | null; external_camera_type: string | null; external_camera_enabled: boolean; external_camera_snapshot_url: string | null; external_camera_live_view: boolean; camera_rotation: number; camera_light_auto: boolean }> }) =>
       api.updatePrinter(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['printers'] });
@@ -1624,10 +1624,11 @@ export function SettingsPage() {
     }, 800);
   };
 
-  const handleUpdatePrinterCamera = (printerId: number, updates: { type?: string; enabled?: boolean; rotation?: number; lightAuto?: boolean }) => {
-    const data: Partial<{ external_camera_type: string | null; external_camera_enabled: boolean; camera_rotation: number; camera_light_auto: boolean }> = {};
+  const handleUpdatePrinterCamera = (printerId: number, updates: { type?: string; enabled?: boolean; liveView?: boolean; rotation?: number; lightAuto?: boolean }) => {
+    const data: Partial<{ external_camera_type: string | null; external_camera_enabled: boolean; external_camera_live_view: boolean; camera_rotation: number; camera_light_auto: boolean }> = {};
     if (updates.type !== undefined) data.external_camera_type = updates.type || null;
     if (updates.enabled !== undefined) data.external_camera_enabled = updates.enabled;
+    if (updates.liveView !== undefined) data.external_camera_live_view = updates.liveView;
     if (updates.rotation !== undefined) data.camera_rotation = updates.rotation;
     if (updates.lightAuto !== undefined) data.camera_light_auto = updates.lightAuto;
     updatePrinterMutation.mutate({ id: printerId, data });
@@ -4625,6 +4626,19 @@ export function SettingsPage() {
                                 </div>
                               </div>
                             )}
+                            <label className="flex items-start gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={printer.external_camera_live_view !== false}
+                                onChange={(e) => handleUpdatePrinterCamera(printer.id, { liveView: e.target.checked })}
+                                aria-label={t('settings.externalCameraLiveView')}
+                                className="mt-0.5 w-4 h-4 text-bambu-green rounded border-bambu-dark-tertiary bg-bambu-dark focus:ring-bambu-green"
+                              />
+                              <div>
+                                <span className="text-xs text-white">{t('settings.externalCameraLiveView')}</span>
+                                <p className="text-xs text-bambu-gray">{t('settings.externalCameraLiveViewHelp')}</p>
+                              </div>
+                            </label>
                           </div>
                             )}
                           </div>

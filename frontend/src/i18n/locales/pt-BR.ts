@@ -2946,6 +2946,8 @@ export default {
     cameraLightRemovePrinter: 'Remover {{name}}',
     externalCameraAdd: 'Adicionar câmera externa',
     externalCameraRemove: 'Remover a câmera externa de {{name}}',
+    externalCameraLiveView: 'Usar a câmera externa na visualização ao vivo',
+    externalCameraLiveViewHelp: 'Desligado: a visualização ao vivo e os snapshots mostram a câmera da impressora. A detecção de mesa, as fotos de conclusão e o timelapse por camada continuam usando a câmera externa.',
     printerPickerSearch: 'Pesquisar impressoras',
     printerPickerNoMatch: 'Nenhuma impressora corresponde.',
     cameraShowSettings: 'Configurações da câmera',

@@ -2946,6 +2946,8 @@ export default {
     cameraLightRemovePrinter: 'Rimuovi {{name}}',
     externalCameraAdd: 'Aggiungi telecamera esterna',
     externalCameraRemove: 'Rimuovi la telecamera esterna da {{name}}',
+    externalCameraLiveView: 'Usa la fotocamera esterna per la vista in diretta',
+    externalCameraLiveViewHelp: 'Disattivato: la vista in diretta e le istantanee mostrano la fotocamera della stampante. Il rilevamento del piatto, le foto di completamento e il timelapse per strato continuano a usare la fotocamera esterna.',
     printerPickerSearch: 'Cerca stampanti',
     printerPickerNoMatch: 'Nessuna stampante corrisponde.',
     cameraShowSettings: 'Impostazioni telecamera',

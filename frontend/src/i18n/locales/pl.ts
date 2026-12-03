@@ -3017,6 +3017,8 @@ export default {
     cameraLightRemovePrinter: 'Usuń {{name}}',
     externalCameraAdd: 'Dodaj kamerę zewnętrzną',
     externalCameraRemove: 'Usuń kamerę zewnętrzną z {{name}}',
+    externalCameraLiveView: 'Używaj kamery zewnętrznej do podglądu na żywo',
+    externalCameraLiveViewHelp: 'Wyłączone: podgląd na żywo i zrzuty pokazują wbudowaną kamerę drukarki. Wykrywanie stołu, zdjęcia końcowe i timelapse warstw nadal używają kamery zewnętrznej.',
     printerPickerSearch: 'Szukaj drukarek',
     printerPickerNoMatch: 'Żadna drukarka nie pasuje.',
     cameraShowSettings: 'Ustawienia kamery',

@@ -3998,7 +3998,7 @@ async def _capture_snapshot_frame(printer_id: int, printer, logger) -> bytes | N
             # An external camera allows one reader, so capturing while a viewer
             # is attached fails (#2707). A None here falls through to the paths
             # below exactly as a failed capture did.
-            defer, buffered = live_frame_for_capture(printer_id)
+            defer, buffered = live_frame_for_capture(printer_id, "external")
             if defer:
                 frame_data = buffered
             else:
@@ -9063,7 +9063,7 @@ async def on_finish_photo_moment(printer_id: int, data: dict):
                 # #2707: this used to collide with the live view and fail, which is
                 # how finish-photo notifications went out with no image attached.
                 # Leaving frame_bytes None keeps the rest of the fallback chain.
-                defer, buffered = live_frame_for_capture(printer_id)
+                defer, buffered = live_frame_for_capture(printer_id, "external")
                 if defer:
                     frame_bytes = buffered
                 else:
@@ -10680,7 +10680,7 @@ async def _close_out_print(printer_id: int, data: dict):
                         # #2707: the second half of the finish-photo failure — the
                         # pre-capture and this fallback both collided with the live
                         # view. None here continues down the fallback chain.
-                        defer, buffered = live_frame_for_capture(printer_id)
+                        defer, buffered = live_frame_for_capture(printer_id, "external")
                         if defer:
                             frame_data = buffered
                         else:
